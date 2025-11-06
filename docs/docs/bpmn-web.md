@@ -54,7 +54,7 @@ npm run start
 Console will display:
 
 ```text
-bpmn-server WebApp.ts version 1.4.0
+bpmn-server WebApp.ts version 2.3.5
 MongoDB URL mongodb://0.0.0.0:27017/bpmn
 db connection open
 
@@ -126,9 +126,11 @@ Commands:
         i       Invoke Task
         sgl     Signal Task
         msg     Message Task
+        se      Start Event
+        rs      Restart an Instance
         d       delete instnaces
         lm      List of Models
-        lme     List of Models
+        lme     List of Model Events
         ck      Check locked instnaces
         re      Recover hung processes
         lu      List Users
@@ -140,6 +142,11 @@ Enter Command, q to quit, or ? to list commands
 
 ## to update to latest release
 
+The web app consumes the server package from the sibling workspace (`"bpmn-server": "file:../server"`). To update to the latest server code, pull or rebase the `server/` project and reinstall dependencies:
+
 ```sh
-npm update bpmn-server
+cd ../server
+git pull
+cd ../web
+npm install
 ```
