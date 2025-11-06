@@ -1,0 +1,98 @@
+{
+  "behaviourloader": {
+    "title": "BehaviourLoader",
+    "reference": "/api/classes/BehaviourLoader",
+    "description": "[bpmn-server](../readme.md) / BehaviourLoader  # Class: BehaviourLoader  ## Table of contents  ### Constructors  - [constructor](BehaviourLoader.md#constructor)  ### Properties  - [behaviours](Behavio",
+    "bpmnPattern": "<bpmn:timerEventDefinition id=\"TimerEventDefinition_07xu06a\">\r\n          <bpmn:timeDuration xsi:type=\"bpmn:tExpression\">PT2S</bpmn:timeDuration>\r\n       </bpmn:timerEventDefinition>"
+  },
+  "flow": {
+    "title": "Flow",
+    "reference": "/api/classes/Flow",
+    "description": "[bpmn-server](../readme.md) / Flow  # Class: Flow  ## Hierarchy  - [`Element`](Element.md)    ↳ **`Flow`**    ↳↳ [`MessageFlow`](MessageFlow.md)  ## Implements  - [`IFlow`](../interfaces/IFlow.md)  ##",
+    "bpmnPattern": "<Rule> if flow has a condition, it must be evaluated and if result is true flow will continue\r\n otherwise, flow will be discarded.\r\n</Rule>"
+  },
+  "messageflow": {
+    "title": "MessageFlow",
+    "reference": "/api/classes/MessageFlow",
+    "description": "[bpmn-server](../readme.md) / MessageFlow  # Class: MessageFlow  ```xml\r <Rule>MessageFlow: can only be sent to active node in waiting\r  * or to a start event\r </Rule>\r ```  ## Hierarchy  - [`Flow`](F",
+    "bpmnPattern": "<Rule>MessageFlow: can only be sent to active node in waiting\r\n * or to a start event\r\n</Rule>"
+  },
+  "bpmnChanges": {
+    "title": "Bpmn Changes",
+    "reference": "/bpmn-changes",
+    "description": "```\r /// Old\r /// -------------------------------------------------------\r /// New\r ```\r \r ### Service Task\r \r In Process definition (.bpmn file), use `implementation` attribute to define name of Java",
+    "bpmnPattern": "/// to do\r\n    /// ------\r\n      <bpmn2:extensionElements>\r\n        <camunda:inputOutput>\r\n    \t\t<camunda:inputParameter name=\"Input_1\">\r\n    \t\t\t'someText'+data.var1\r\n    \t\t</camunda:inputParameter>\r\n    \t\t<camunda:outputParameter name=\"out1\">\r\n    \t\t\tjsFunct(data.var1)+'myText'\r\n    \t\t</camunda:outputParameter>\r\n        </camunda:inputOutput>\r\n      </bpmn2:extensionElements>\r\n\r\n\r\n      <bpmn2:extensionElements>\r\n        <camunda:executionListener event=\"start\">\r\n          <camunda:script scriptFormat=\"JavaScript\">\r\n    \t\t// preparing input for Service Call\r\n    \t\tinput.variable1=data.myVar1\r\n    \t\t// now service call will be called as such\r\n    \t\t//\t\toutput=service(input values)\r\n    \t  </camunda:script>\r\n        </camunda:executionListener>\r\n        <camunda:executionListener event=\"end\">\r\n          <camunda:script scriptFormat=\"JavaScript\">\r\n    \t\t// processing output from Service Call\r\n    \t\tdata.myVar2=output.variable2\r\n    \t  </camunda:script>\r\n        </camunda:executionListener>"
+  },
+  "data": {
+    "title": "Data",
+    "reference": "/data",
+    "description": "# Managing Data\r \r ## Introduction\r \r `bpmn-server` relies on a Database to store workflow information.\r This makes it suitable for long-running workflows and multi-servers.\r \r Developers can query on",
+    "bpmnPattern": "<bpmn2:serviceTask id=\"Activity_00ticbc\" name=\"Add 2 Using scripts\" implementation=\"add\" camunda:delegateExpression=\"add\">\r\n        <bpmn2:extensionElements>\r\n        <camunda:executionListener event=\"start\">\r\n          <camunda:script scriptFormat=\"JavaScript\">\r\n\r\n            item.input.v1=33;\r\n            item.input.v2=25;\r\n\r\n          </camunda:script>\r\n        </camunda:executionListener>\r\n        <camunda:executionListener event=\"end\">\r\n          <camunda:script scriptFormat=\"JavaScript\">\r\n\r\n            item.data.result2= item.output + 100;\r\n\r\n          </camunda:script>\r\n        </camunda:executionListener>\r\n      </bpmn2:extensionElements>"
+  },
+  "adhoc": {
+    "title": "AdHoc",
+    "reference": "/examples/adHoc",
+    "description": "# Ad-Hoc SubProcess\r \r Ad-Hoc subprocess allow you to choose the activity you like to invoke:\r - On start of subprocess; all activities start in a wait state\r - User can Invoke 'Execute' any task\r - S",
+    "bpmnPattern": "<bpmn:adHocSubProcess id=\"AdHocSubProcess_1\" name=\"Ad-Hoc Subprocess\" ordering=\"Parallel\">\r\n  <bpmn:completionCondition xsi:type=\"bpmn:tFormalExpression\">\r\n    <![CDATA[someCondition()]]>\r\n  </bpmn:completionCondition>\r\n  <bpmn:task id=\"Task_1\" name=\"Task 1\" />\r\n  <bpmn:task id=\"Task_2\" name=\"Task 2\" />\r\n  <bpmn:task id=\"Task_3\" name=\"Task 3\" />\r\n  <!-- More tasks as needed -->\r\n</bpmn:adHocSubProcess>"
+  },
+  "buycarRemote": {
+    "title": "BuyCar Remote",
+    "reference": "/examples/BuyCar-Remote",
+    "description": "# Buy Used Car Example:\r \r ![Image description](buyUsedCar.png)\r \r For the model above we will walk-through how to execute it programaticaly.\r \r ## Using bpmn-server from bpmn-client package\r \r Make s",
+    "bpmnPattern": "<bpmn:sequenceFlow id=\"flow_gw1_clean\" sourceRef=\"gateway_1\" targetRef=\"task_clean\">\r\n    <bpmn:conditionExpression xsi:type=\"bpmn:tExpression\"><![CDATA[\r\n    (this.needsCleaning==\"Yes\")\r\n    ]]></bpmn:conditionExpression>\r\n</bpmn:sequenceFlow>"
+  },
+  "callprocess": {
+    "title": "CallProcess",
+    "reference": "/examples/callProcess",
+    "description": "# Call Process\r \r \r ![Using Modeler](../images/bb-call.PNG){align=left}\r \r \r ```xml\r     <bpmn:callActivity id=\"activity_call\" name=\"Call Task\" calledElement=\"loop\">\r     \r     </bpmn:callActivity>\r \r",
+    "bpmnPattern": "<bpmn:callActivity id=\"activity_call\" name=\"Call Task\" calledElement=\"loop\">\r\n    \r\n    </bpmn:callActivity>"
+  },
+  "conditionalflow": {
+    "title": "ConditionalFlow",
+    "reference": "/examples/conditionalFlow",
+    "description": "# Conditional Flow\r \r ## Using simple script expressions\r \r ![Using Modeler](../images/bb-conditional-flow.PNG){align=left}\r \r \r ```xml\r \r   <bpmn:sequenceFlow>    \r \r    <bpmn:conditionExpression xsi",
+    "bpmnPattern": "<bpmn:sequenceFlow>    \r\n\r\n   <bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\" language=\"JavaScript\">\r\n      (data.needsCleaning==\"Yes\")\r\n   </bpmn:conditionExpression>\r\n  .."
+  },
+  "inputfields": {
+    "title": "InputFields",
+    "reference": "/examples/inputFields",
+    "description": "\r ## Form Input Fields\r \r \r ![Using Modeler](../images/bb-form.PNG){align=left}\r \r \r ```xml\r     <bpmn:userTask id=\"task_Buy\" name=\"Buy\">\r       <bpmn:extensionElements>\r         <camunda:formData>\r  ",
+    "bpmnPattern": "<bpmn:userTask id=\"task_Buy\" name=\"Buy\">\r\n      <bpmn:extensionElements>\r\n        <camunda:formData>\r\n          <camunda:formField id=\"needsRepairs\" label=\"Repairs Required?\" type=\"boolean\" />\r\n          <camunda:formField id=\"needsCleaning\" label=\"Cleaning Required?\" type=\"boolean\" />\r\n        </camunda:formData>\r\n      </bpmn:extensionElements>\r\n        ...\r\n    </bpmn:userTask>"
+  },
+  "loop": {
+    "title": "Loop",
+    "reference": "/examples/loop",
+    "description": "# Multi-instance Tasks (loops):\r \r \r ![Using Modeler](../images/bb-multi-instance.PNG){align=left}\r \r \r ```xml\r     <bpmn:scriptTask id=\"scriptTask\" name=\"Script Task\">\r       <bpmn:incoming>Flow_159x",
+    "bpmnPattern": "<bpmn:scriptTask id=\"scriptTask\" name=\"Script Task\">      <bpmn:incoming>Flow_159xzcz</bpmn:incoming>\r\n      <bpmn:outgoing>Flow_0t7z2os</bpmn:outgoing>\r\n      <bpmn:multiInstanceLoopCharacteristics isSequential=\"true\" \r\n        camunda:collection=\"$(data.records)\" />\r\n      <bpmn:script><![CDATA[this.log('testing from the inside: '+data.loopKey);]]></bpmn:script>\r\n    </bpmn:scriptTask>"
+  },
+  "msgThrowCatch": {
+    "title": "Msg Throw Catch",
+    "reference": "/examples/msg-throw-catch",
+    "description": "\r # Throwing and Cathcing Messages\r \r In this example, we will demonstrate how can two seperate processes communicate through \"Messages\"\r \r ![Using Modeler](../images/bb-message.PNG) \r \r ### 1 Throw a",
+    "bpmnPattern": "<bpmn2:intermediateThrowEvent id=\"throw_msg1\" name=\"msg1\">\r\n      <bpmn2:messageEventDefinition id=\"messageEventDef1\" messageRef=\"Msg1\" />\r\n      <bpmn2:extensionElements>\r\n        <camunda:script event=\"start\"><![CDATA[\r\n        input.caseId= data.caseId;\r\n        this.messageMatchingKey={'data.caseId': data.caseId };\r\n        ]]></camunda:script>\r\n      </bpmn2:extensionElements>\r\n      ...\r\n    </bpmn2:intermediateThrowEvent>"
+  },
+  "scriptevents": {
+    "title": "ScriptEvents",
+    "reference": "/examples/scriptEvents",
+    "description": "# Script Events\r \r Scripts can be added to listen to two events:\r - Start before the Task is executed\r - End after the task is executed\r \r ![Using Modeler](../images/bb-event-scripts.PNG){align=left}\r",
+    "bpmnPattern": "<bpmn2:extensionElements>\r\n      <camunda:executionListener event=\"start\">\r\n        <camunda:script scriptFormat=\"JavaScript\">\r\n          \r\n           console.log(\"This is the start event\");\r\n          data.records=[1,2,3];\r\n          console.log(data);\r\n\r\n        </camunda:script>\r\n      </camunda:executionListener>\r\n      <camunda:executionListener event=\"end\">\r\n        <camunda:script scriptFormat=\"JavaScript\">\r\n          \r\n          console.log(\"This is the end event\");          \r\n\r\n\r\n          </camunda:script>\r\n      </camunda:executionListener>\r\n    </bpmn2:extensionElements>"
+  },
+  "scripttask": {
+    "title": "ScriptTask",
+    "reference": "/examples/scriptTask",
+    "description": "# Script Task\r \r ![Using Modeler](../images/bb-script.PNG){align=left}\r \r \r ```xml\r     <bpmn2:scriptTask id=\"Activity_06typtl\" name=\"script\" scriptFormat=\"JavaScript\">\r       <bpmn2:script>\r         ",
+    "bpmnPattern": "<bpmn2:scriptTask id=\"Activity_06typtl\" name=\"script\" scriptFormat=\"JavaScript\">\r\n      <bpmn2:script>\r\n        \r\n       this.log('testing from &lt;testing&gt; the inside: '+data.loopKey);\r\n      </bpmn2:script>\r\n ..\r\n    </bpmn2:scriptTask>"
+  },
+  "servicetask": {
+    "title": "ServiceTask",
+    "reference": "/examples/serviceTask",
+    "description": "# Service Task\r \r In Process definition (.bpmn file), use `implementation` attribute to define name of JavaScript/TypeScript Method to perform the Task:\r \r ![Using Modeler](../images/bb-service.PNG){a",
+    "bpmnPattern": "<bpmn:serviceTask id=\"serviceTask\" name=\"Service Task\" implementation=\"service1\">\r\n    ...\r\n    </bpmn:serviceTask>"
+  },
+  "timers": {
+    "title": "Timers",
+    "reference": "/timers",
+    "description": "# Timers\r \r \r ![Using Modeler](images/bb-timer.PNG){align=left}\r \r ```xml\r     <bpmn:intermediateCatchEvent id=\"Event_timer\">\r       <bpmn:incoming>Flow_1sg7v2d</bpmn:incoming>\r       <bpmn:outgoing>F",
+    "bpmnPattern": "<bpmn:intermediateCatchEvent id=\"Event_timer\">\r\n      <bpmn:incoming>Flow_1sg7v2d</bpmn:incoming>\r\n      <bpmn:outgoing>Flow_1nku8og</bpmn:outgoing>\r\n      <bpmn:timerEventDefinition id=\"TimerEventDefinition_07xu06a\">\r\n        <bpmn:timeDuration xsi:type=\"bpmn:tExpression\">PT2S</bpmn:timeDuration>\r\n      </bpmn:timerEventDefinition>\r\n    </bpmn:intermediateCatchEvent>"
+  }
+}
