@@ -64,23 +64,38 @@ Yes, with a `callActivity`:
 
 ## 5. How do I raise an error or escalation from a script task?
 
-Use these methods inside a service or script:
+Return an object that describes the BPMN error or escalation when the task finishes. The engine inspects the returned value and routes the token accordingly:
 
 ```js
-this.raiseError('validationFailed', 'Data is invalid');
-this.raiseEscalation('NotifyAdmin', { user: 'admin' });
+// inside a Script Task
+return { bpmnError: 'validationFailed' };
+
+// inside a Service Task delegate
+return { escalation: 'NotifyAdmin', payload: { user: 'admin' } };
 ```
+
+Both script and service tasks go through the same handler (`ScriptHandler`/`ServiceTask`), so the presence of a `bpmnError` or `escalation` key will call `token.processError` or `token.processEscalation` on your behalf.
 
 ---
 
 ## 6. Can I persist data or log custom metadata?
 
-Yes:
+Yes. Script tasks run with `this` bound to the waiting item, so you can update `this.data` directly, and service tasks receive the current execution context:
 
 ```js
-this.saveData({ step: 'approved' });
-this.logger.log('Custom note');
+// Script Task
+this.data.step = 'approved';
+this.token.log('Custom note');
+
+// Service Task delegate signature: async (input, context)
+context.item.data.auditTrail = [...(context.item.data.auditTrail ?? []), {
+  at: new Date().toISOString(),
+  action: 'approved'
+}];
+context.item.token.log('Persisted approval metadata');
 ```
+
+Changes to `item.data` are persisted by the engine when the task completes, and anything sent to the injected `Logger` is available through the configured log sink.
 
 ---
 
@@ -119,15 +134,29 @@ Use a Timer Event:
 
 ## 10. Can I define custom service tasks (API, DB, Email)?
 
-Yes:
+Yes. Implement the methods that the engine asks for through your app delegate. You can either return a dedicated service provider or fall back to `serviceCalled` when no direct implementation is found:
 
-```js
-engine.executeServiceTask = async (task, context) => {
-  if (task.name === 'SendEmail') {
-    await EmailService.send(context.data);
+```ts
+import { DefaultAppDelegate } from 'bpmn-server';
+
+class AppDelegate extends DefaultAppDelegate {
+  async getServicesProvider() {
+    return {
+      SendEmail: async (input, context) => {
+        await EmailService.send(input);
+        return { deliveredAt: new Date().toISOString() };
+      }
+    };
   }
-};
+
+  async serviceCalled(input, context, item) {
+    context.logger.warn(`Unhandled service for ${item.elementId}`);
+    return input;
+  }
+}
 ```
+
+Wire the delegate up through `configuration.appDelegate` so the engine can obtain it when a service task runs.
 
 ---
 
@@ -139,22 +168,29 @@ Yes, you can deploy and run multiple versions of a process.
 
 ## 12. How do I trace or debug a process?
 
-Enable logging or use:
+Enable the bundled logger and listen for engine events:
 
-```js
-engine.trace(instanceId);
+```ts
+import { BPMNServer, Logger } from 'bpmn-server';
+
+const logger = new Logger({ toConsole: true });
+const server = new BPMNServer(configuration, logger);
+
+server.listener.on('wait', ({ item }) => {
+  logger.info(`Waiting at ${item.elementId} for instance ${item.instance.id}`);
+});
 ```
 
-Also enable `logLevel: debug` in the engine configuration.
+You can also attach a logger callback (`new Logger({ callback: ... })`) and inspect the stored instance/item records through `api.data.findInstances(...)`.
 
 ---
 
 ## 13. Can I pause/resume a process manually?
 
-Yes, processes pause at `wait` states. Resume via:
+Yes, processes pause at `wait` states. Resume by supplying a query that locates the waiting item (instance id, element id, or other fields) together with the payload:
 
-```js
-engine.invoke(instanceId, { approved: true });
+```ts
+await engine.invoke({ instanceId, elementId: 'UserTask_Approve' }, { approved: true });
 ```
 
 ---
